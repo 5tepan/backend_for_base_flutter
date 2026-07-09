@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+pydantic-settings
+python-jose
+sqlalchemy
+aiosqlite
+python-multipart
+greenlet
+

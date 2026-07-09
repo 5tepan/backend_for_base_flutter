@@ -1,0 +1,33 @@
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.sqlite3
+*.db
+.venv/
+venv/
+
+# Env files
+.env
+.env.*
+!.env.example
+
+# Local rules (not committed)
+.project_rules/
+rules/
+
+# Cursor local rules (not committed)
+.cursor/rules/
+
+# Local documentation/specs (not committed)
+docs/
+docs/*
+docs/**
+
+# Uploads
+uploads/
+
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
