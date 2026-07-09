@@ -23,6 +23,9 @@ class AppConfig(BaseSettings):
 
     api_prefix: str = "/api"
 
+    ws_app_key: str = "local"
+    ws_path: str = "/ws"
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     @property

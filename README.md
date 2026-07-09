@@ -7,6 +7,7 @@
 - `app/settings`
 - `shop/products*`
 - `chats/rooms*` и `chats/rooms/{room_id}/messages*` (+ typing)
+- WebSocket `/ws` + `broadcasting/auth` для real-time чата
 
 Серверный контракт ответа соответствует ожиданиям клиента:
 ```json
@@ -34,6 +35,8 @@ make run
 ```
 
 По умолчанию backend будет доступен в `http://localhost:8000/api/*`.
+
+WebSocket: `ws://localhost:8000/ws?token={access_token}`
 
 Проверка: `curl http://localhost:8000/api/health`
 

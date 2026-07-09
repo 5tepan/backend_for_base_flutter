@@ -17,6 +17,9 @@ from app.schemas.chat import (
     ChatMessageAttachment,
     ChatRoom,
 )
+from app.ws.manager import ws_manager
+
+CHAT_MESSAGE_CHANNEL = "chat.message"
 
 
 class ChatService:
@@ -208,9 +211,25 @@ class ChatService:
                 result.append(stored[stored_index])
         return result
 
-    def send_typing(self, *, room_id: str, is_typing: bool, user_id: str) -> None:
-        # Stub: клиент умеет обрабатывать typing по socket/events; REST typing просто ACK.
-        _ = (room_id, is_typing, user_id)
+    async def send_typing(
+        self,
+        *,
+        room_id: str,
+        is_typing: bool,
+        user_id: str,
+        user_name: Optional[str] = None,
+    ) -> None:
+        event = "typing.start" if is_typing else "typing.stop"
+        await ws_manager.broadcast(
+            channel=CHAT_MESSAGE_CHANNEL,
+            event=event,
+            data={
+                "room_id": room_id,
+                "user_id": user_id,
+                "user_name": user_name or user_id,
+            },
+            exclude_user_id=user_id,
+        )
 
     async def send_message(
         self,
@@ -266,4 +285,10 @@ class ChatService:
         await db.commit()
         await db.refresh(message_row, attribute_names=["attachments"])
 
-        return self._message_from_model(message_row)
+        message = self._message_from_model(message_row)
+        await ws_manager.broadcast(
+            channel=CHAT_MESSAGE_CHANNEL,
+            event="message.sent",
+            data={"message": message.model_dump(mode="json")},
+        )
+        return message

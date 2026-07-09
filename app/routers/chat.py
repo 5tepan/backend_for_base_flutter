@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.deps import get_config, get_current_user_id
 from app.core.responses import api_error, api_ok
 from app.db.session import get_db
+from app.models.models import User
 from app.schemas.chat import ChatAttachmentType, ChatMessageAttachment, ChatTypingRequest
 from app.services.chat_service import ChatService
 
@@ -49,10 +50,24 @@ async def fetch_messages(
 async def send_typing(
     room_id: str,
     body: ChatTypingRequest,
-    _user_id: str = Depends(get_current_user_id),
+    db: AsyncSession = db_dep,
+    user_id: str = Depends(get_current_user_id),
 ) -> dict:
-    service.send_typing(room_id=room_id, is_typing=body.is_typing, user_id=_user_id)
+    user_name = await _resolve_user_name(db=db, user_id=user_id)
+    await service.send_typing(
+        room_id=room_id,
+        is_typing=body.is_typing,
+        user_id=user_id,
+        user_name=user_name,
+    )
     return api_ok({})
+
+
+async def _resolve_user_name(*, db: AsyncSession, user_id: str) -> str:
+    user = await db.get(User, user_id)
+    if user is None or not user.phone_number:
+        return user_id
+    return user.phone_number
 
 
 def _guess_attachment_type(mime_type: Optional[str]) -> ChatAttachmentType:

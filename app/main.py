@@ -14,6 +14,7 @@ from app.db.session import get_db, get_engine, init_db
 from app.models import models as _models  # noqa: F401
 from app.routers import (
     auth_router,
+    broadcasting_router,
     chat_router,
     health_router,
     settings_router,
@@ -21,6 +22,7 @@ from app.routers import (
     uploads_router,
 )
 from app.services.chat_service import ChatService
+from app.ws.router import router as ws_router
 
 
 def create_app() -> FastAPI:
@@ -45,7 +47,9 @@ def create_app() -> FastAPI:
     api_router.include_router(shop_router)
     api_router.include_router(chat_router)
     api_router.include_router(uploads_router)
+    api_router.include_router(broadcasting_router)
     app.include_router(api_router)
+    app.include_router(ws_router)
 
     @app.exception_handler(AuthError)
     async def _auth_error_handler(_request, exc: AuthError):
