@@ -40,17 +40,6 @@ WebSocket: `ws://localhost:8000/ws?token={access_token}`
 
 Проверка: `curl http://localhost:8000/api/health`
 
-## Документация (локально, не в git)
-
-Папка `docs/` в `.gitignore` — файлы для локальной работы:
-
-| Файл | Содержание |
-|------|------------|
-| `docs/setup-from-zero.md` | Запуск с нуля (venv, .env, health) |
-| `docs/flutter-integration.md` | Что настроить в `base_flutter_proj` и где |
-| `docs/project-map.md` | Карта проекта и endpoints |
-| `docs/api-spec.md` | Контракт API для Flutter |
-
 ## Swagger / OpenAPI
 
 При `make run` доступны на корне сервера:
