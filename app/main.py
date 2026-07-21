@@ -16,6 +16,7 @@ from app.routers import (
     auth_router,
     broadcasting_router,
     chat_router,
+    forms_router,
     health_router,
     settings_router,
     shop_router,
@@ -45,6 +46,7 @@ def create_app() -> FastAPI:
     api_router.include_router(settings_router)
     api_router.include_router(auth_router)
     api_router.include_router(shop_router)
+    api_router.include_router(forms_router)
     api_router.include_router(chat_router)
     api_router.include_router(uploads_router)
     api_router.include_router(broadcasting_router)

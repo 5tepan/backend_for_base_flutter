@@ -66,6 +66,39 @@ def test_auth_shop_chat_contract():
         assert any(m.get("client_message_id") == client_message_id for m in messages)
 
 
+def test_dynamic_form_schema_contract():
+    """Public GET /forms/{id}/schema — Flutter DynamicFormApiImpl contract."""
+    with TestClient(app) as client:
+        demo = client.get("/api/forms/demo/schema")
+        assert demo.status_code == 200
+        body = demo.json()
+        assert body["meta"]["success"] is True
+        schema = body["data"]["form_schema"]
+        assert schema["version"] == 1
+        assert isinstance(schema["fields"], list)
+        assert len(schema["fields"]) >= 1
+        names = [f["name"] for f in schema["fields"]]
+        assert "full_name" in names
+        assert "email" in names
+        field = next(f for f in schema["fields"] if f["name"] == "country")
+        assert field["type"] == "select"
+        assert isinstance(field["options"], list)
+        assert field["options"][0]["value"] == "ru"
+
+        feedback = client.get("/api/forms/feedback/schema")
+        assert feedback.status_code == 200
+        fb = feedback.json()
+        assert fb["meta"]["success"] is True
+        fb_names = [f["name"] for f in fb["data"]["form_schema"]["fields"]]
+        assert fb_names != names
+        assert "rating" in fb_names
+
+        missing = client.get("/api/forms/unknown/schema")
+        assert missing.status_code == 200
+        assert missing.json()["meta"]["success"] is False
+        assert missing.json()["meta"]["error"] == "dataNotFound"
+
+
 def test_chat_messages_persist_across_restarts():
     phone = "+79990001133"
     room_id = "room_1"

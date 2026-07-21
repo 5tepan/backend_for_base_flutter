@@ -6,6 +6,7 @@
 - `auth/*` (телефон + код, refresh token)
 - `app/settings`
 - `shop/products*`
+- `forms/{formId}/schema` (динамические формы, public)
 - `chats/rooms*` и `chats/rooms/{room_id}/messages*` (+ typing)
 - WebSocket `/ws` + `broadcasting/auth` для real-time чата
 
